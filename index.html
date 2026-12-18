@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moralische Entwicklung – Lernstation</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f3f5f9;
+      color: #202636;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    header {
+      max-width: 850px;
+      margin: 0 auto 18px;
+      padding: 22px;
+      border-radius: 12px;
+      background: #374c9b;
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin-top: 0;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #374c9b;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #263873;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 2px 8px #00000012;
+    }
+
+    .question {
+      font-weight: bold;
+    }
+
+    .option {
+      display: block;
+      margin: 9px 0;
+      padding: 11px;
+      border: 1px solid #ccd2e0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .option:hover {
+      background: #f3f5fc;
+    }
+
+    .option input {
+      margin-right: 8px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    .match-row {
+      margin: 18px 0;
+    }
+
+    .match-row label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #aeb7ca;
+      border-radius: 8px;
+      background: white;
+      font-size: 15px;
+    }
+
+    #quiz-result,
+    #match-result {
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Moralische Entwicklung</h1>
+    <p>Interaktive Lernstation zu Lawrence Kohlberg</p>
+  </header>
+
+  <main>
+    <nav>
+      <button type="button" id="quiz-tab">Quiz</button>
+      <button type="button" id="matching-tab">Begriffe zuordnen</button>
+    </nav>
+
+    <section id="quiz-page" class="page active">
+      <div class="card">
+        <h2>Kurzes Quiz</h2>
+        <p>Wählt bei jeder Frage eine Antwort. Danach könnt ihr eure Antworten überprüfen.</p>
+      </div>
+
+      <div id="quiz-questions"></div>
+
+      <div class="card">
+        <button type="button" id="check-quiz">Antworten überprüfen</button>
+        <p id="quiz-result" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="matching-page" class="page">
+      <div class="card">
+        <h2>Begriffe und Definitionen</h2>
+        <p>Wählt zu jedem Begriff die passende Definition aus.</p>
+      </div>
+
+      <div class="card" id="matching-questions"></div>
+
+      <div class="card">
+        <button type="button" id="check-matches">Zuordnungen überprüfen</button>
+        <p id="match-result" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const quizData = [
+      {
+        question: "Worauf richtet sich Kohlbergs Modell vor allem?",
+        options: [
+          {
+            text: "Auf die Begründungen moralischer Entscheidungen",
+            correct: true,
+            feedback: "Richtig: Das Modell betrachtet vor allem, wie Menschen ihre moralischen Entscheidungen begründen."
+          },
+          {
+            text: "Auf die körperliche Entwicklung",
+            correct: false,
+            feedback: "Das beschreibt körperliche Entwicklung. Kohlbergs Modell untersucht moralisches Urteilen."
+          },
+          {
+            text: "Auf die Entwicklung des Wortschatzes",
+            correct: false,
+            feedback: "Das gehört zur Sprachentwicklung. Kohlbergs Modell beschäftigt sich mit moralischen Begründungen."
+          }
+        ]
+      },
+      {
+        question: "Eine Person hält sich an eine Regel, weil sie sonst bestraft wird. Welche Ebene passt am besten?",
+        options: [
+          {
+            text: "Präkonventionelle Ebene",
+            correct: true,
+            feedback: "Richtig: Auf dieser Ebene spielen Strafe, Belohnung und der eigene Vorteil eine wichtige Rolle."
+          },
+          {
+            text: "Konventionelle Ebene",
+            correct: false,
+            feedback: "Die konventionelle Ebene orientiert sich eher an Regeln, Erwartungen und gesellschaftlicher Ordnung."
+          },
+          {
+            text: "Postkonventionelle Ebene",
+            correct: false,
+            feedback: "Die postkonventionelle Ebene orientiert sich eher an allgemeinen ethischen Prinzipien."
+          }
+        ]
+      },
+      {
+        question: "Eine Person hält sich an Regeln, weil sie wichtig für das Zusammenleben sind. Welche Ebene passt am besten?",
+        options: [
+          {
+            text: "Konventionelle Ebene",
+            correct: true,
+            feedback: "Richtig: Auf dieser Ebene zählen Regeln, Erwartungen und die Ordnung der Gesellschaft."
+          },
+          {
+            text: "Präkonventionelle Ebene",
+            correct: false,
+            feedback: "Hier stehen eher Strafe, Belohnung oder der eigene Vorteil im Vordergrund."
+          },
+          {
+            text: "Postkonventionelle Ebene",
+            correct: false,
+            feedback: "Hier wird eher geprüft, ob Regeln mit allgemeinen Prinzipien vereinbar sind."
+          }
+        ]
+      },
+      {
+        question: "Eine Person findet, dass ein ungerechtes Gesetz verändert werden sollte. Welche Ebene passt am besten?",
+        options: [
+          {
+            text: "Postkonventionelle Ebene",
+            correct: true,
+            feedback: "Richtig: Allgemeine Prinzipien wie Gerechtigkeit können wichtiger sein als ein einzelnes Gesetz."
+          },
+          {
+            text: "Präkonventionelle Ebene",
+            correct: false,
+            feedback: "Diese Ebene richtet sich eher nach Strafe, Belohnung oder dem eigenen Vorteil."
+          },
+          {
+            text: "Konventionelle Ebene",
+            correct: false,
+            feedback: "Diese Ebene betont eher geltende Regeln und die gesellschaftliche Ordnung."
+          }
+        ]
+      },
+      {
+        question: "Was ist eine bekannte Kritik an Kohlbergs Modell?",
+        options: [
+          {
+            text: "Fürsorge und Beziehungen könnten zu wenig berücksichtigt werden.",
+            correct: true,
+            feedback: "Richtig: Eine Kritik lautet, dass Fürsorge und Beziehungen weniger stark betont werden."
+          },
+          {
+            text: "Das Modell beschreibt ausschließlich die Sprachentwicklung.",
+            correct: false,
+            feedback: "Das Modell handelt von moralischem Urteilen, nicht von Sprachentwicklung."
+          },
+          {
+            text: "Das Modell untersucht nur körperliche Veränderungen.",
+            correct: false,
+            feedback: "Körperliche Veränderungen stehen nicht im Mittelpunkt. Es geht um moralische Begründungen."
+          }
+        ]
+      }
+    ];
+
+    const terms = [
+      {
+        term: "Moralisches Urteil",
+        definition: "Eine Bewertung, ob eine Handlung richtig oder falsch ist, und die Begründung dafür."
+      },
+      {
+        term: "Präkonventionelle Ebene",
+        definition: "Begründungen richten sich oft nach Strafe, Belohnung oder dem eigenen Vorteil."
+      },
+      {
+        term: "Konventionelle Ebene",
+        definition: "Begründungen richten sich oft nach Erwartungen, Regeln und gesellschaftlicher Ordnung."
+      },
+      {
+        term: "Postkonventionelle Ebene",
+        definition: "Begründungen richten sich an allgemeinen Prinzipien wie Gerechtigkeit oder Menschenrechten."
+      },
+      {
+        term: "Lawrence Kohlberg",
+        definition: "Psychologe, der ein Stufenmodell zur Entwicklung des moralischen Urteilens entwickelte."
+      }
+    ];
+
+    const quizContainer = document.getElementById("quiz-questions");
+
+    quizData.forEach(function(item, questionIndex) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const question = document.createElement("p");
+      question.className = "question";
+      question.textContent = (questionIndex + 1) + ". " + item.question;
+      card.appendChild(question);
+
+      item.options.forEach(function(option, optionIndex) {
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "question-" + questionIndex;
+        radio.value = optionIndex;
+
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(option.text));
+        card.appendChild(label);
+      });
+
+      const feedback = document.createElement("p");
+      feedback.className = "feedback";
+      feedback.id = "feedback-" + questionIndex;
+      card.appendChild(feedback);
+
+      quizContainer.appendChild(card);
+    });
+
+    document.getElementById("check-quiz").addEventListener("click", function() {
+      let score = 0;
+      let unanswered = 0;
+
+      quizData.forEach(function(item, questionIndex) {
+        const selected = document.querySelector(
+          'input[name="question-' + questionIndex + '"]:checked'
+        );
+        const feedback = document.getElementById("feedback-" + questionIndex);
+
+        if (!selected) {
+          unanswered++;
+          feedback.textContent = "Bitte wählt eine Antwort aus.";
+          feedback.style.color = "#9a5a00";
+          return;
+        }
+
+        const chosenOption = item.options[Number(selected.value)];
+
+        if (chosenOption.correct) {
+          score++;
+          feedback.style.color = "#176b37";
+        } else {
+          feedback.style.color = "#a32929";
+        }
+
+        feedback.textContent = chosenOption.feedback;
+      });
+
+      const result = document.getElementById("quiz-result");
+
+      if (unanswered > 0) {
+        result.textContent = "Noch nicht alle Fragen beantwortet. Bisher richtig: " + score + " von " + quizData.length + ".";
+      } else {
+        result.textContent = "Ergebnis: " + score + " von " + quizData.length + " Fragen richtig.";
+      }
+    });
+
+    const matchingContainer = document.getElementById("matching-questions");
+
+    const shuffledDefinitions = terms
+      .map(function(item, originalIndex) {
+        return {
+          definition: item.definition,
+          answerIndex: originalIndex
+        };
+      })
+      .sort(function() {
+        return Math.random() - 0.5;
+      });
+
+    terms.forEach(function(item, termIndex) {
+      const row = document.createElement("div");
+      row.className = "match-row";
+
+      const label = document.createElement("label");
+      label.htmlFor = "match-" + termIndex;
+      label.textContent = item.term;
+      row.appendChild(label);
+
+      const select = document.createElement("select");
+      select.id = "match-" + termIndex;
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Definition auswählen";
+      select.appendChild(placeholder);
+
+      shuffledDefinitions.forEach(function(entry) {
+        const option = document.createElement("option");
+        option.value = entry.answerIndex;
+        option.textContent = entry.definition;
+        select.appendChild(option);
+      });
+
+      row.appendChild(select);
+
+      const feedback = document.createElement("p");
+      feedback.className = "feedback";
+      feedback.id = "match-feedback-" + termIndex;
+      row.appendChild(feedback);
+
+      matchingContainer.appendChild(row);
+    });
+
+    document.getElementById("check-matches").addEventListener("click", function() {
+      let correctCount = 0;
+      let unanswered = 0;
+
+      terms.forEach(function(item, termIndex) {
+        const select = document.getElementById("match-" + termIndex);
+        const feedback = document.getElementById("match-feedback-" + termIndex);
+
+        if (select.value === "") {
+          unanswered++;
+          feedback.textContent = "Bitte wählt eine Definition aus.";
+          feedback.style.color = "#9a5a00";
+        } else if (Number(select.value) === termIndex) {
+          correctCount++;
+          feedback.textContent = "Richtig zugeordnet.";
+          feedback.style.color = "#176b37";
+        } else {
+          feedback.textContent = "Noch nicht richtig. Die richtige Definition lautet: " + item.definition;
+          feedback.style.color = "#a32929";
+        }
+      });
+
+      const result = document.getElementById("match-result");
+
+      if (unanswered > 0) {
+        result.textContent = "Noch nicht alle Begriffe zugeordnet. Bisher richtig: " + correctCount + " von " + terms.length + ".";
+      } else {
+        result.textContent = "Ergebnis: " + correctCount + " von " + terms.length + " Begriffen richtig.";
+      }
+    });
+
+    document.getElementById("quiz-tab").addEventListener("click", function() {
+      document.getElementById("quiz-page").classList.add("active");
+      document.getElementById("matching-page").classList.remove("active");
+    });
+
+    document.getElementById("matching-tab").addEventListener("click", function() {
+      document.getElementById("matching-page").classList.add("active");
+      document.getElementById("quiz-page").classList.remove("active");
+    });
+  </script>
+</body>
+</html>
